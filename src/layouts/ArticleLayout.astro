@@ -57,7 +57,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
       </div>
 
       <aside class="hidden lg:block">
-        <div class="sticky top-24">
+        <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4">
           <TableOfContents entries={toc} variant="desktop" client:visible />
         </div>
       </aside>

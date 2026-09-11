@@ -4,6 +4,7 @@ import { useChatStore } from '../../store/chatStore';
 export default function LuisitoChat() {
   const isOpen = useChatStore((state) => state.isOpen);
   const messages = useChatStore((state) => state.messages);
+  const isLoading = useChatStore((state) => state.isLoading);
   const toggle = useChatStore((state) => state.toggle);
   const close = useChatStore((state) => state.close);
   const sendMessage = useChatStore((state) => state.sendMessage);
@@ -13,13 +14,14 @@ export default function LuisitoChat() {
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [messages, isOpen]);
+  }, [messages, isOpen, isLoading]);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!draft.trim()) return;
-    sendMessage(draft);
+    if (!draft.trim() || isLoading) return;
+    const question = draft;
     setDraft('');
+    void sendMessage(question);
   }
 
   return (
@@ -53,20 +55,39 @@ export default function LuisitoChat() {
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {messages.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                ¡Hola! Soy Luisito. Escríbeme lo que quieras, pronto podré ayudarte a responder.
+                ¡Hola! Soy Luisito. Pregúntame lo que quieras saber sobre la fe católica.
               </p>
             )}
             {messages.map((message) => (
               <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <p
+                <div
                   className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
-                    message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
+                    message.role === 'user'
+                      ? 'bg-primary text-primary-foreground'
+                      : message.isError
+                        ? 'bg-destructive/10 text-destructive'
+                        : 'bg-muted text-foreground'
                   }`}
                 >
-                  {message.text}
-                </p>
+                  <p>{message.text}</p>
+                  {message.confidence === 'low' && (
+                    <p className="mt-1 text-xs italic text-muted-foreground">Esta respuesta tiene baja confianza.</p>
+                  )}
+                  {!!message.sourceCount && (
+                    <p className="mt-2 border-t border-border/50 pt-2 text-xs text-muted-foreground">
+                      Basado en {message.sourceCount} {message.sourceCount === 1 ? 'artículo' : 'artículos'} del sitio.
+                    </p>
+                  )}
+                </div>
               </div>
             ))}
+            {isLoading && (
+              <div className="flex justify-start">
+                <p className="max-w-[85%] rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+                  Pensando…
+                </p>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-border px-3 py-3">
@@ -76,12 +97,14 @@ export default function LuisitoChat() {
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Escribe un mensaje..."
               aria-label="Mensaje para Luisito"
-              className="min-h-11 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
+              disabled={isLoading}
+              className="min-h-11 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60"
             />
             <button
               type="submit"
               aria-label="Enviar mensaje"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors duration-200 hover:bg-primary/90"
+              disabled={isLoading}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors duration-200 hover:bg-primary/90 disabled:opacity-60"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-7.5-15-7.5v6l10 1.5-10 1.5v6z" />

@@ -5,6 +5,7 @@ import JsonLd from '../components/seo/JsonLd.astro';
 import Header from '../components/navigation/Header.astro';
 import Footer from '../components/navigation/Footer.astro';
 import LuisitoChat from '../components/chat/LuisitoChat';
+import ScrollToTop from '../components/ui/ScrollToTop';
 import { organizationJsonLd } from '../lib/seo/jsonld';
 
 interface Props {
@@ -48,5 +49,6 @@ const resolvedOgImage = ogImage ?? new URL('/logo-512.png', Astro.site).toString
     <Footer />
 
     <LuisitoChat client:load />
+    <ScrollToTop client:load />
   </body>
 </html>
