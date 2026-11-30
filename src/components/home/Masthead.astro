@@ -1,0 +1,46 @@
+---
+/**
+ * Bloque editorial (fecha + promesa del sitio). Va al pie de la portada para
+ * que el contenido real ocupe el primer pliegue; la búsqueda vive en el Header.
+ */
+interface Props {
+  totalArticles?: number;
+}
+
+const { totalArticles } = Astro.props;
+
+const today = new Intl.DateTimeFormat('es-PE', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'America/Lima'
+}).format(new Date());
+---
+
+<section aria-labelledby="masthead-heading" class="border-t border-border pt-8">
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-foreground/80 pb-2 font-sans text-xs uppercase tracking-[0.14em] text-muted-foreground">
+      <span class="first-letter:uppercase">{today}</span>
+      {totalArticles ? <span>{totalArticles} artículos con fuentes</span> : null}
+    </div>
+
+    <div class="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div>
+        <h2 id="masthead-heading" class="font-serif text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+          Respuestas católicas que puedes <span class="italic text-accent">verificar</span>.
+        </h2>
+        <p class="mt-2 max-w-2xl font-sans text-base text-muted-foreground">
+          Biblia, Catecismo, Padres de la Iglesia y Magisterio: cada artículo cita sus fuentes para que
+          las consultes tú mismo.
+        </p>
+      </div>
+      <a
+        href="/acerca-de"
+        class="inline-flex min-h-11 items-center font-sans text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        Cómo trabajamos →
+      </a>
+    </div>
+  </div>
+</section>
